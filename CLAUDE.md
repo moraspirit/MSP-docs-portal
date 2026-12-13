@@ -1,6 +1,6 @@
 # MoraSpirit Docs Portal
 
-Internal documentation portal for MoraSpirit. Private repo: `moraspirit/docs`. Production: `docs.moraspirit.com`.
+Internal documentation portal for MoraSpirit. Private repo: `moraspirit/MSP-docs-portal`. Production: `docs.moraspirit.com`.
 
 ## Stack
 
