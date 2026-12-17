@@ -10,6 +10,38 @@ const ALLOWED_ORG = process.env.ALLOWED_ORG ?? 'moraspirit'
 /** Re-verify org membership at most once per hour per session. */
 const MEMBERSHIP_TTL_MS = 60 * 60 * 1000
 
+/**
+ * GitHub endpoints. In production these resolve to real GitHub. End-to-end
+ * tests set GITHUB_ENTERPRISE_BASE_URL to a local mock so that NO request ever
+ * reaches real GitHub (the provider's enterprise base also redirects the OAuth
+ * authorize/token/userinfo endpoints there). When unset, behavior is identical
+ * to before.
+ */
+const GH_ENTERPRISE_BASE = process.env.GITHUB_ENTERPRISE_BASE_URL
+const GH_API_BASE = GH_ENTERPRISE_BASE
+  ? `${GH_ENTERPRISE_BASE}/api/v3`
+  : 'https://api.github.com'
+
+/**
+ * Current time in ms. In E2E test mode only, it is read from the mock server so
+ * tests can fast-forward past the hourly re-check window without really waiting
+ * an hour. In production (and whenever the mock is absent) it is the real wall
+ * clock.
+ */
+async function nowMs(): Promise<number> {
+  if (process.env.E2E_TEST_MODE === '1' && GH_ENTERPRISE_BASE) {
+    try {
+      const res = await fetch(`${GH_ENTERPRISE_BASE}/__clock`, {
+        cache: 'no-store'
+      })
+      if (res.ok) return ((await res.json()) as { now: number }).now
+    } catch {
+      // fall through to the real clock
+    }
+  }
+  return Date.now()
+}
+
 type MembershipState = 'active' | 'pending' | 'none'
 
 /**
@@ -24,7 +56,7 @@ async function fetchMembershipState(accessToken: string): Promise<MembershipStat
   let res: Response
   try {
     res = await fetch(
-      `https://api.github.com/user/memberships/orgs/${ALLOWED_ORG}`,
+      `${GH_API_BASE}/user/memberships/orgs/${ALLOWED_ORG}`,
       {
         headers: {
           Authorization: `Bearer ${accessToken}`,
@@ -61,7 +93,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       clientId: process.env.AUTH_GITHUB_ID,
       clientSecret: process.env.AUTH_GITHUB_SECRET,
       // read:user -> profile (login, avatar); read:org -> membership check.
-      authorization: { params: { scope: 'read:user read:org' } }
+      authorization: { params: { scope: 'read:user read:org' } },
+      // Test-only: point the whole OAuth flow at the local mock. Undefined in
+      // production, so the provider uses real github.com.
+      enterprise: GH_ENTERPRISE_BASE ? { baseUrl: GH_ENTERPRISE_BASE } : undefined
     })
   ],
   session: {
@@ -78,8 +113,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         sameSite: 'lax',
         path: '/',
         // Secure in production (docs.moraspirit.com is HTTPS). Left off for
-        // local http://localhost dev, where browsers reject Secure cookies.
-        secure: process.env.NODE_ENV === 'production',
+        // local http://localhost dev and for E2E tests (which run the prod
+        // build over http://localhost, where browsers reject Secure cookies).
+        secure:
+          process.env.NODE_ENV === 'production' &&
+          process.env.E2E_TEST_MODE !== '1',
         maxAge: 7 * 24 * 60 * 60
       }
     }
@@ -117,15 +155,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.login = profile.login as string
         token.avatar = profile.avatar_url as string
         token.membership = 'active'
-        token.lastChecked = Date.now()
+        token.lastChecked = await nowMs()
         return token
       }
 
       // Hourly re-check for existing sessions.
-      const age = Date.now() - (token.lastChecked ?? 0)
+      const age = (await nowMs()) - (token.lastChecked ?? 0)
       if (token.accessToken && age > MEMBERSHIP_TTL_MS) {
         const state = await fetchMembershipState(token.accessToken)
-        token.lastChecked = Date.now()
+        token.lastChecked = await nowMs()
         // Anything other than active (left/removed/pending) revokes doc access.
         token.membership = state === 'active' ? 'active' : 'removed'
       }
