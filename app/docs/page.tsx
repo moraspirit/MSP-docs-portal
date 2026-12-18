@@ -54,7 +54,7 @@ export default async function DashboardPage() {
         <div className={styles.appGrid}>
           {APPS.map((app) => (
             <Link key={app.slug} href={firstPage(app).href} className={styles.appCard}>
-              <AppIcon letter={app.icon} color={app.color} />
+              <AppIcon letter={app.icon} color={app.tileColor} />
               <span className={styles.appCardName}>{app.name}</span>
               <p className={styles.appCardDesc}>{app.description}</p>
               <span className={styles.appCardPages} style={{ color: app.textColor }}>
@@ -88,7 +88,7 @@ export default async function DashboardPage() {
                     <Link href={page.href} className={styles.startItem}>
                       <span
                         className={styles.startDot}
-                        style={{ background: app.color }}
+                        style={{ background: app.tileColor }}
                         aria-hidden
                       />
                       {app.name}: {page.title}

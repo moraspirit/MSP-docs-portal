@@ -1,19 +1,44 @@
-import { auth, signOut } from '@/auth'
+import type { Metadata } from 'next'
+import { cookies } from 'next/headers'
+import { auth, ALLOWED_ORG } from '@/auth'
+import { AuthSplitLayout } from '@/components/auth/auth-split-layout'
+import { AuthBottomLeft } from '@/components/auth/auth-bottom-left'
+import {
+  TryAgainButton,
+  UseAnotherAccountButton
+} from '@/components/auth/auth-buttons'
+import { ClearNonMemberCookie } from '@/components/auth/clear-non-member-cookie'
+import { ReadOnlyField } from '@/components/ui/read-only-field'
+import { Chip } from '@/components/ui/chip'
+import { LockIcon } from '@/components/ui/icons'
+import { NM_COOKIE, readNonMember } from '@/lib/non-member-cookie'
 
-type SearchParams = Promise<{ reason?: string; login?: string }>
+export const metadata: Metadata = { title: 'No access' }
 
-const COPY: Record<string, { title: string; body: string }> = {
+type SearchParams = Promise<{ reason?: string }>
+type Reason = 'not' | 'pending' | 'removed'
+
+const COPY: Record<
+  Reason,
+  { h1: string; body: string; chip: 'coral' | 'amber'; chipText: string }
+> = {
+  not: {
+    h1: "You're not in the org",
+    body: `Only active members of the ${ALLOWED_ORG} GitHub organization can read these docs. If you should have access, ask an organization owner to add you.`,
+    chip: 'coral',
+    chipText: 'Not a member'
+  },
   pending: {
-    title: 'Your membership is pending',
-    body: 'You have been invited to the moraspirit organization but haven’t accepted yet. Accept the invitation on GitHub, then sign in again.'
+    h1: 'Your invite is still pending',
+    body: `You've been invited to the ${ALLOWED_ORG} organization but haven't accepted yet. Accept it on GitHub, then try again.`,
+    chip: 'amber',
+    chipText: 'Pending'
   },
   removed: {
-    title: 'Your access was removed',
-    body: 'You’re no longer an active member of the moraspirit organization, so you can no longer read these docs. If this is a mistake, contact an organization owner.'
-  },
-  not: {
-    title: 'You don’t have access',
-    body: 'Only active members of the moraspirit GitHub organization can read these docs. If you should have access, ask an organization owner to add you.'
+    h1: 'Your access has ended',
+    body: `You're no longer an active member of the ${ALLOWED_ORG} organization, so you can no longer read these docs. If this is a mistake, contact an organization owner.`,
+    chip: 'coral',
+    chipText: 'Not a member'
   }
 }
 
@@ -22,104 +47,94 @@ export default async function NotMemberPage({
 }: {
   searchParams: SearchParams
 }) {
-  const { reason, login: loginParam } = await searchParams
-  const copy = COPY[reason ?? 'not'] ?? COPY.not
+  const { reason: reasonParam } = await searchParams
+  const reason: Reason = (['not', 'pending', 'removed'] as const).includes(
+    reasonParam as Reason
+  )
+    ? (reasonParam as Reason)
+    : 'not'
+  const copy = COPY[reason]
 
-  // "removed" users still have a (flagged) session, so read the handle from it.
-  // "not"/"pending" users have no session — the handle comes via the query.
+  // "removed" users still carry a (flagged) session; "not"/"pending" users have
+  // no session, so the handle comes from the short-lived signed cookie that the
+  // signIn callback set (proxy.ts clears it after this render).
   const session = await auth()
-  const handle = session?.user?.login ?? loginParam ?? null
+  const cookieStore = await cookies()
+  const login =
+    session?.user?.login ??
+    readNonMember(cookieStore.get(NM_COOKIE)?.value) ??
+    null
+  const avatar =
+    session?.user?.avatar ??
+    (login ? `https://github.com/${login}.png` : null)
 
   return (
-    <main
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '2rem',
-        fontFamily: 'var(--font-inter), system-ui, sans-serif'
-      }}
-    >
-      <div
-        style={{
-          width: '100%',
-          maxWidth: 440,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: '1rem',
-          textAlign: 'center',
-          padding: '2.5rem 2rem',
-          border: '1px solid rgba(0,0,0,0.1)',
-          borderRadius: 16,
-          boxShadow: '0 8px 30px rgba(0,0,0,0.06)'
-        }}
-      >
-        <span
-          aria-hidden
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: 48,
-            height: 48,
-            borderRadius: 12,
-            background: '#2F5BEA',
-            color: '#fff',
-            fontFamily: 'var(--font-space-grotesk), sans-serif',
-            fontSize: 28,
-            fontWeight: 700
-          }}
-        >
-          M
-        </span>
-        <h1
-          style={{
-            fontFamily: 'var(--font-space-grotesk), sans-serif',
-            fontSize: '1.5rem',
-            fontWeight: 700,
-            margin: 0
-          }}
-        >
-          {copy.title}
-        </h1>
-        {handle && (
-          <p style={{ margin: 0, fontSize: '0.875rem', opacity: 0.7 }}>
-            Signed in as <strong>@{handle}</strong>
-          </p>
-        )}
-        <p style={{ margin: 0, opacity: 0.75, fontSize: '0.95rem' }}>
-          {copy.body}
-        </p>
-
-        <form
-          action={async () => {
-            'use server'
-            // Clear any session, then send them back to sign in fresh.
-            await signOut({ redirectTo: '/login' })
-          }}
-          style={{ width: '100%' }}
-        >
-          <button
-            type="submit"
-            style={{
-              width: '100%',
-              marginTop: '0.5rem',
-              padding: '0.7rem 1rem',
-              fontSize: '0.95rem',
-              fontWeight: 600,
-              color: '#2F5BEA',
-              background: 'transparent',
-              border: '1px solid #2F5BEA',
-              borderRadius: 8,
-              cursor: 'pointer'
-            }}
+    <AuthSplitLayout
+      pill={{ dot: 'coral', text: 'signed in · no access' }}
+      bottomLeft={
+        <AuthBottomLeft
+          headline="These docs are for MoraSpirit members."
+          line="Membership comes from the moraspirit GitHub org."
+        />
+      }
+      card={
+        <div className="flex flex-col gap-5">
+          <ClearNonMemberCookie />
+          <span
+            className="inline-flex size-12 items-center justify-center rounded-xl bg-coral-tint text-coral-dark"
+            aria-hidden
           >
-            Sign in with another account
-          </button>
-        </form>
-      </div>
-    </main>
+            <LockIcon width={22} height={22} />
+          </span>
+
+          <div>
+            <h1 className="text-[26px] font-semibold text-ink">{copy.h1}</h1>
+            <p className="mt-2 text-sm leading-relaxed text-muted">{copy.body}</p>
+          </div>
+
+          <ReadOnlyField
+            label="Signed in as"
+            icon={
+              avatar ? (
+                // eslint-disable-next-line @next/next/no-img-element -- small remote GitHub avatar
+                <img
+                  src={avatar}
+                  alt=""
+                  width={22}
+                  height={22}
+                  className="rounded-full"
+                />
+              ) : undefined
+            }
+          >
+            {login ? `@${login}` : 'your GitHub account'}
+          </ReadOnlyField>
+
+          <ReadOnlyField
+            label="Organisation"
+            right={<Chip variant={copy.chip}>{copy.chipText}</Chip>}
+          >
+            {ALLOWED_ORG}
+          </ReadOnlyField>
+
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <TryAgainButton callbackUrl="/" />
+            <UseAnotherAccountButton callbackUrl="/" />
+          </div>
+
+          <p className="text-center text-[13px] text-muted">
+            Already invited?{' '}
+            <a
+              href="https://github.com/moraspirit"
+              className="font-semibold text-accent"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Accept it on GitHub first
+            </a>
+          </p>
+        </div>
+      }
+    />
   )
 }

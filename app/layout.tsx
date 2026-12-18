@@ -1,24 +1,7 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
-import { Inter, Space_Grotesk, Poppins, JetBrains_Mono } from 'next/font/google'
+import { fontVariables } from '@/lib/fonts'
 import './globals.css'
-
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
-const spaceGrotesk = Space_Grotesk({
-  subsets: ['latin'],
-  variable: '--font-space-grotesk'
-})
-// Used by the sign-in UI and the dashboard.
-const poppins = Poppins({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-poppins'
-})
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '600'],
-  variable: '--font-jetbrains-mono'
-})
 
 export const metadata: Metadata = {
   title: {
@@ -36,7 +19,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       lang="en"
       dir="ltr"
       suppressHydrationWarning
-      className={`${inter.variable} ${spaceGrotesk.variable} ${poppins.variable} ${jetbrainsMono.variable}`}
+      className={fontVariables}
     >
       <body>{children}</body>
     </html>
