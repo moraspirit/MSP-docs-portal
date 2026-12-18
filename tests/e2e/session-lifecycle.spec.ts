@@ -59,6 +59,8 @@ test('TC-12 a removed user loses access at the next hourly re-check', async ({
   await page.goto('/docs/finix/api')
   await expect(page).toHaveURL(/\/not-member\?reason=removed/)
   await expect(
-    page.getByRole('heading', { name: /access was removed/i })
+    page.getByRole('heading', { name: /access has ended/i })
   ).toBeVisible()
+  // Removed users still carry a session, so their handle comes from it.
+  await expect(page.getByText('@dave')).toBeVisible()
 })

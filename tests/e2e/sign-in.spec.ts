@@ -46,8 +46,9 @@ test('TC-03 non-member is blocked, sees /not-member, no session cookie', async (
 
   await expect(page).toHaveURL(/\/not-member\?reason=not/)
   await expect(
-    page.getByRole('heading', { name: /don.t have access/i })
+    page.getByRole('heading', { name: /not in the org/i })
   ).toBeVisible()
+  // Handle comes from the short-lived signed cookie set by the signIn callback.
   await expect(page.getByText('@mallory')).toBeVisible()
 
   const cookies = await context.cookies()
@@ -71,6 +72,7 @@ test('TC-04 pending-invite user sees the pending message', async ({
 
   await expect(page).toHaveURL(/\/not-member\?reason=pending/)
   await expect(
-    page.getByRole('heading', { name: /membership is pending/i })
+    page.getByRole('heading', { name: /invite is still pending/i })
   ).toBeVisible()
+  await expect(page.getByText('@pat')).toBeVisible()
 })

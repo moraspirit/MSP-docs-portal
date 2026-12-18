@@ -27,6 +27,14 @@ export default auth((req) => {
     return NextResponse.next()
   }
 
+  // ── Public: the auth-page hero photo ─────────────────────────────────────
+  // The login/not-member/404 background must load for logged-out visitors, and
+  // the image optimizer fetches the source without the viewer's cookie. It's a
+  // decorative photo, not documentation, so serving it unauthenticated is safe.
+  if (pathname === '/login/hero.webp') {
+    return NextResponse.next()
+  }
+
   // ── Everything else is protected ──────────────────────────────────────────
   // No session at all → send to the sign-in screen and remember where they were
   // headed so we can return them there afterwards.

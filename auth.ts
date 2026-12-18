@@ -1,11 +1,41 @@
 import NextAuth from 'next-auth'
 import GitHub from 'next-auth/providers/github'
+import { cookies } from 'next/headers'
+import { NM_COOKIE, NM_MAX_AGE, signNonMember } from '@/lib/non-member-cookie'
 
 /**
  * The only access rule: the signed-in GitHub user must be an *active* member of
  * this org. Nothing else (no per-page rules, no email allowlist).
+ * Exported so the UI can show the org name without hard-coding it.
  */
-const ALLOWED_ORG = process.env.ALLOWED_ORG ?? 'moraspirit'
+export const ALLOWED_ORG = process.env.ALLOWED_ORG ?? 'moraspirit'
+
+/** Whether the session cookie is marked Secure (mirrors the cookie config). */
+const SECURE_COOKIES =
+  process.env.NODE_ENV === 'production' && process.env.E2E_TEST_MODE !== '1'
+
+/**
+ * Stash a refused visitor's GitHub handle in a short-lived, signed cookie so
+ * /not-member can greet them. No session is created — this is just a handle.
+ */
+async function setNonMemberCookie(login: string): Promise<void> {
+  if (!login) return
+  try {
+    const store = await cookies()
+    // Not httpOnly so the /not-member page can clear it client-side after
+    // showing the handle once. It's only a signed (tamper-proof) username, and
+    // short-lived — not a credential.
+    store.set(NM_COOKIE, signNonMember(login), {
+      httpOnly: false,
+      sameSite: 'lax',
+      path: '/',
+      secure: SECURE_COOKIES,
+      maxAge: NM_MAX_AGE
+    })
+  } catch {
+    // Setting cookies isn't available in every context; the handle is optional.
+  }
+}
 
 /** Re-verify org membership at most once per hour per session. */
 const MEMBERSHIP_TTL_MS = 60 * 60 * 1000
@@ -133,14 +163,21 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
      */
     async signIn({ account, profile }) {
       const accessToken = account?.access_token
-      if (!accessToken) return '/not-member?reason=not'
+      const login = (profile?.login as string | undefined) ?? ''
+
+      if (!accessToken) {
+        await setNonMemberCookie(login)
+        return '/not-member?reason=not'
+      }
 
       const state = await fetchMembershipState(accessToken)
-      const login = encodeURIComponent((profile?.login as string | undefined) ?? '')
-
       if (state === 'active') return true
-      if (state === 'pending') return `/not-member?reason=pending&login=${login}`
-      return `/not-member?reason=not&login=${login}`
+
+      // Refused: remember the handle in a signed cookie (not the URL).
+      await setNonMemberCookie(login)
+      return state === 'pending'
+        ? '/not-member?reason=pending'
+        : '/not-member?reason=not'
     },
 
     /**
