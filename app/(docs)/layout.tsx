@@ -4,6 +4,7 @@ import { Head } from 'nextra/components'
 import { getPageMap } from 'nextra/page-map'
 import { Logo } from '../logo'
 import { UserMenu } from '@/components/user-menu'
+import { LastVisitTracker } from '@/components/last-visit-tracker'
 import 'nextra-theme-docs/style.css'
 
 export default async function DocsLayout({
@@ -22,6 +23,7 @@ export default async function DocsLayout({
   return (
     <>
       <Head />
+      <LastVisitTracker />
       <Layout
         navbar={navbar}
         pageMap={pageMap}

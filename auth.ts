@@ -1,14 +1,10 @@
 import NextAuth from 'next-auth'
 import GitHub from 'next-auth/providers/github'
-
-/**
- * The only access rule: the signed-in GitHub user must be an *active* member of
- * this org. Nothing else (no per-page rules, no email allowlist).
- */
-const ALLOWED_ORG = process.env.ALLOWED_ORG ?? 'moraspirit'
-
-/** Re-verify org membership at most once per hour per session. */
-const MEMBERSHIP_TTL_MS = 60 * 60 * 1000
+import {
+  ALLOWED_ORG,
+  MEMBERSHIP_TTL_MS,
+  SESSION_MAX_AGE_S
+} from '@/lib/auth-config'
 
 /**
  * GitHub endpoints. In production these resolve to real GitHub. End-to-end
@@ -101,7 +97,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   ],
   session: {
     strategy: 'jwt',
-    maxAge: 7 * 24 * 60 * 60 // 7 days
+    maxAge: SESSION_MAX_AGE_S
   },
   // The session JWT is encrypted (JWE) with AUTH_SECRET by default, so the
   // GitHub access token we store in it is encrypted at rest in the cookie and
@@ -118,7 +114,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         secure:
           process.env.NODE_ENV === 'production' &&
           process.env.E2E_TEST_MODE !== '1',
-        maxAge: 7 * 24 * 60 * 60
+        maxAge: SESSION_MAX_AGE_S
       }
     }
   },
