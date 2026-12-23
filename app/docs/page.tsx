@@ -2,9 +2,9 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { auth } from '@/auth'
 import { AppHeader } from '@/components/app-header'
-import { AppIcon } from '@/components/app-icon'
 import { BlueCurve } from '@/components/blue-curve'
 import { GlassBackdrop } from '@/components/glass-backdrop'
+import { AppCard, AddAppCard, ViewAllCard } from '@/components/dashboard-cards'
 import { ContinueButton } from './continue-button'
 import { APPS, firstPage, WRITER_GUIDE_HREF } from '@/lib/apps'
 import {
@@ -18,6 +18,9 @@ export const metadata: Metadata = {
   title: 'Dashboard'
 }
 
+/** How many app cards the landing page shows before linking to /docs/all. */
+const LANDING_LIMIT = 3
+
 /** "Alex Rivers" -> "Alex"; a bare handle stays as-is. */
 function firstName(nameOrLogin: string): string {
   return nameOrLogin.trim().split(/\s+/)[0] || nameOrLogin
@@ -26,6 +29,9 @@ function firstName(nameOrLogin: string): string {
 export default async function DashboardPage() {
   const session = await auth()
   const who = firstName(session?.user?.login ?? 'there')
+
+  const shown = APPS.slice(0, LANDING_LIMIT)
+  const hasMore = APPS.length > LANDING_LIMIT
 
   return (
     <>
@@ -50,27 +56,12 @@ export default async function DashboardPage() {
           </div>
         </section>
 
-        {/* 2. App cards */}
+        {/* 2. App cards (first few; the rest live on /docs/all) */}
         <div className={styles.appGrid}>
-          {APPS.map((app) => (
-            <Link key={app.slug} href={firstPage(app).href} className={styles.appCard}>
-              <AppIcon letter={app.icon} color={app.tileColor} />
-              <span className={styles.appCardName}>{app.name}</span>
-              <p className={styles.appCardDesc}>{app.description}</p>
-              <span className={styles.appCardPages} style={{ color: app.textColor }}>
-                {app.pages.length} {app.pages.length === 1 ? 'page' : 'pages'} →
-              </span>
-            </Link>
+          {shown.map((app) => (
+            <AppCard key={app.slug} app={app} />
           ))}
-
-          {/* "Add an app" card */}
-          <div className={styles.addCard}>
-            <span className={styles.addCardTitle}>Add an app</span>
-            <code className={styles.addCode}>npm run new-app my-app</code>
-            <Link href={WRITER_GUIDE_HREF} className={styles.addLink}>
-              Writer guide →
-            </Link>
-          </div>
+          {hasMore ? <ViewAllCard total={APPS.length} /> : <AddAppCard />}
         </div>
 
         {/* 3. Bottom row */}
@@ -81,7 +72,7 @@ export default async function DashboardPage() {
               Start here
             </h2>
             <ul className={styles.startList}>
-              {APPS.map((app) => {
+              {shown.map((app) => {
                 const page = firstPage(app)
                 return (
                   <li key={app.slug}>
