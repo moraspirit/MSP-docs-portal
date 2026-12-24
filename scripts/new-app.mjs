@@ -58,13 +58,12 @@ const title = slug
   .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
   .join(' ')
 
-// --- copy the template, replacing the __SLUG__ token --------------------------
+// --- copy the template, replacing the __SLUG__ and __TITLE__ tokens -----------
 mkdirSync(destDir, { recursive: true })
 
-const template = readFileSync(templatePath, 'utf8').replaceAll(
-  '__SLUG__',
-  slug
-)
+const template = readFileSync(templatePath, 'utf8')
+  .replaceAll('__SLUG__', slug)
+  .replaceAll('__TITLE__', title)
 writeFileSync(join(destDir, 'index.mdx'), template)
 
 // --- write the app's _meta.ts (single 13-section page) ------------------------
@@ -157,8 +156,13 @@ if (dashRegistered) {
 } else {
   console.log(`Add "${slug}" to lib/apps.ts manually for the dashboard tile.`)
 }
-console.log('\nNext steps:')
-console.log(`  1. Fill in every [PLACEHOLDER] in content/docs/${slug}/index.mdx`)
-console.log(`  2. Edit the description / colour / icon in lib/apps.ts if needed`)
-console.log(`  3. npm run build   (verifies links)`)
+console.log('\nFirst steps:')
+console.log(`  1. npm run dev:local   # preview at http://localhost:3000 (no credentials)`)
+console.log(`  2. Edit content/docs/${slug}/index.mdx (13 sections)`)
+console.log('     Replace or remove [PLACEHOLDER] prompts; leave empty or delete')
+console.log('     sections that do not apply (no build check enforces them).')
+console.log('     Never add real secrets, tokens or private keys.')
+console.log(`  3. Edit the description / colour / icon in lib/apps.ts if needed`)
+console.log(`  4. npm run check-links && npm run lint && npm run build`)
+console.log(`  5. Open a PR into dev`)
 console.log('')

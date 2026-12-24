@@ -64,6 +64,16 @@ export const APPS: AppInfo[] = [
     textColor: '#5b3ec4',
     icon: 'D',
     pages: [{ slug: 'index', title: 'Documentation', href: '/docs/docs-portal' }]
+  },
+  {
+    slug: 'msp-main-architecture',
+    name: 'Msp Main Architecture',
+    description: '[PLACEHOLDER] one-line description of Msp Main Architecture.',
+    color: 'accent',
+    tileColor: '#2b47e8',
+    textColor: '#2338c9',
+    icon: 'M',
+    pages: [{ slug: 'index', title: 'Documentation', href: '/docs/msp-main-architecture' }]
   }
 ]
 

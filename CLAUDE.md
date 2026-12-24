@@ -8,9 +8,17 @@ Internal documentation portal for MoraSpirit. Private repo: `moraspirit/MSP-docs
 - **Nextra 4** with `nextra-theme-docs`.
 - **Auth.js v5** (`next-auth@5`) — GitHub provider.
 - **Pagefind** — static search index.
-- **Styling**: Tailwind CSS v4 only, tokens in `app/globals.css` (`@theme`). No inline styles or CSS modules.
+- **Styling**: Tailwind CSS v4 utilities with tokens in `app/globals.css` (`@theme`), plus `components/dashboard.module.css` for `/docs/all` and `AppHeader`, and minor inline styles.
 - **npm** — package manager.
 - No database, no admin dashboard, no CMS.
+
+## Documenting a new app
+
+See the "Document a new app (start here)" quickstart in `README.md`. After
+`npm ci`, run `npm run dev:local` to preview without credentials, then
+`npm run new-app -- <slug>` to scaffold the 13-section template at
+`content/docs/<slug>/index.mdx`. `[PLACEHOLDER]` prompts are optional guidance —
+sections can be left empty or removed.
 
 ## Access control
 

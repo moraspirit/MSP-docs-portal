@@ -334,9 +334,11 @@ npm run new-app -- <slug>
 ```
 
 This creates `content/docs/<slug>/index.mdx` from `templates/app-docs/index.mdx`
-with `[PLACEHOLDER]` prompts, writes `_meta.ts`, and registers the app in both
-`content/docs/_meta.ts` and `lib/apps.ts`. Replace every `[PLACEHOLDER]` before
-opening a PR — the build does not reject them.
+with the app name filled in and `[PLACEHOLDER]` prompts, writes `_meta.ts`, and
+registers the app in both `content/docs/_meta.ts` and `lib/apps.ts`. Prompts are
+optional guidance: replace or remove them, and leave empty or delete sections
+that do not apply (no build check enforces placeholders). Never include real
+secrets, tokens or private keys.
 
 ### Running frontend and backend
 
@@ -526,11 +528,9 @@ This section is especially important for handover to the next developer.
 ### Suggested improvements
 
 - Generate `lib/apps.ts` from `content/docs/` so the registry cannot drift.
-- Add a script to detect leftover `[PLACEHOLDER]` markers in `content/`.
 
 ### Technical debt
 
-- `CLAUDE.md` still states "Tailwind only, no CSS modules", while `components/dashboard.module.css` exists for `/docs/all` and `AppHeader`.
 - `components/ui/app-icon.tsx` is currently unused.
 
 ### Areas requiring refactoring
