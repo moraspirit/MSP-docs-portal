@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
+import { Head } from 'nextra/components'
 import { fontVariables } from '@/lib/fonts'
 import './globals.css'
 
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       suppressHydrationWarning
       className={fontVariables}
     >
+      <Head />
       <body>{children}</body>
     </html>
   )

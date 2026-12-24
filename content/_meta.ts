@@ -4,6 +4,12 @@ const meta: MetaRecord = {
   docs: {
     title: 'Documentation',
     type: 'page'
+  },
+  login: {
+    display: 'hidden'
+  },
+  'not-member': {
+    display: 'hidden'
   }
 }
 
