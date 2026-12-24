@@ -1,0 +1,72 @@
+---
+title: Writer's Guide
+---
+
+# Writer's Guide
+
+How to add and edit pages on this docs portal.
+
+## Where content lives
+
+All pages are MDX files under `content/`:
+
+```
+content/
+  docs/
+    <app>/
+      _meta.ts        # sidebar order + titles for this section
+      <page>.mdx      # one file per page
+```
+
+A file at `content/docs/<app>/<page>.mdx` is served at
+`/docs/<app>/<page>`.
+
+## Adding a page
+
+1. Create `content/docs/<app>/<page>.mdx`.
+2. Add a title at the top as frontmatter:
+
+   ```mdx
+   ---
+   title: My Page
+   ---
+   ```
+
+3. Register it in the section's `_meta.ts` to control order and sidebar label:
+
+   ```ts
+   import type { MetaRecord } from 'nextra'
+
+   const meta: MetaRecord = {
+     intro: 'Introduction',
+     'my-page': 'My Page'
+   }
+
+   export default meta
+   ```
+
+## Links
+
+Use absolute paths for internal links, e.g.
+`[Setup](/docs/moraspirit-web/setup)`. The build runs a link checker
+(`npm run check-links`) that fails if an internal link points at a page or
+asset that does not exist.
+
+## Images
+
+Put images in `public/img/<app>/` and reference them with an absolute path:
+
+```mdx
+![Alt text](/img/<app>/diagram.png)
+```
+
+## Code blocks
+
+Fenced code blocks are syntax-highlighted and get a copy button
+automatically:
+
+````mdx
+```ts
+const x: number = 1
+```
+````

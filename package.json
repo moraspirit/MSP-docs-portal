@@ -1,0 +1,38 @@
+{
+  "name": "msp-docs-portal",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "node scripts/check-links.mjs && next build",
+    "postbuild": "pagefind --site .next/server/app --output-path public/_pagefind",
+    "start": "next start",
+    "lint": "eslint .",
+    "check-links": "node scripts/check-links.mjs",
+    "test:e2e": "playwright test",
+    "test:e2e:install": "playwright install --with-deps chromium"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "next-auth": "5.0.0-beta.32",
+    "nextra": "4.6.1",
+    "nextra-theme-docs": "4.6.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "comment:overrides": "zod 4.2+ regressed z.custom() handling of absent object keys, which breaks Nextra 4.6's Layout/MDX schema parsing. Pinned to Nextra's tested floor until fixed upstream.",
+  "overrides": {
+    "zod": "4.1.12"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "eslint": "^9.17.0",
+    "eslint-config-next": "16.5.1",
+    "pagefind": "^1.6.0",
+    "typescript": "^5.7.0"
+  }
+}

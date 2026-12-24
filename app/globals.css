@@ -1,0 +1,22 @@
+/*
+ * Accent color: #2F5BEA. Nextra derives its primary color from these HSL parts.
+ * #2F5BEA ≈ hsl(226, 82%, 55%).
+ */
+:root {
+  --nextra-primary-hue: 226deg;
+  --nextra-primary-saturation: 82%;
+  --nextra-primary-lightness: 55%;
+}
+
+html {
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-space-grotesk), var(--font-inter), sans-serif;
+}

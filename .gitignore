@@ -35,3 +35,9 @@ next-env.d.ts
 
 # pagefind search index
 /public/_pagefind
+
+# playwright
+/test-results
+/playwright-report
+/blob-report
+/playwright/.cache

@@ -1,0 +1,30 @@
+import { generateStaticParamsFor, importPage } from 'nextra/pages'
+import { useMDXComponents as getMDXComponents } from '@/mdx-components'
+
+type PageProps = {
+  params: Promise<{ mdxPath?: string[] }>
+}
+
+export const generateStaticParams = generateStaticParamsFor('mdxPath')
+
+// Only the pages generated from content/ exist; anything else is a 404.
+export const dynamicParams = false
+
+export async function generateMetadata(props: PageProps) {
+  const params = await props.params
+  const { metadata } = await importPage(params.mdxPath)
+  return metadata
+}
+
+const Wrapper = getMDXComponents().wrapper!
+
+export default async function Page(props: PageProps) {
+  const params = await props.params
+  const result = await importPage(params.mdxPath)
+  const { default: MDXContent, toc, metadata, sourceCode } = result
+  return (
+    <Wrapper toc={toc} metadata={metadata} sourceCode={sourceCode}>
+      <MDXContent {...props} params={params} />
+    </Wrapper>
+  )
+}
