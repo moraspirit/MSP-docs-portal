@@ -13,13 +13,39 @@ Access is restricted to **active members of the GitHub org `moraspirit`** — me
 
 ## Running locally
 
-1. Install dependencies:
+Install dependencies first:
 
-   ```bash
-   npm install
-   ```
+```bash
+npm ci
+```
 
-2. Copy the example env file and fill in real values:
+### Writers (no credentials needed)
+
+Use local preview mode to write and preview MDX without a GitHub OAuth app,
+org membership, or `.env.local`:
+
+```bash
+npm run dev:local
+```
+
+The portal runs at [http://localhost:3000](http://localhost:3000) with sign-in
+disabled and a blue banner at the top. A throwaway `AUTH_SECRET` is generated
+in memory for this dev process only — nothing is written to disk or shared.
+This bypass is active **only** when `NODE_ENV !== 'production'` and
+`LOCAL_PREVIEW=1`; production builds always require org membership.
+
+Edit files under `content/`, then check your links before opening a PR:
+
+```bash
+npm run check-links
+npm run lint
+```
+
+### Maintainers (auth-enabled local dev)
+
+To exercise the real GitHub sign-in flow locally:
+
+1. Copy the example env file and fill in real values:
 
    ```bash
    cp .env.example .env.local
@@ -27,13 +53,16 @@ Access is restricted to **active members of the GitHub org `moraspirit`** — me
 
    See [.env.example](.env.example) for the required variables. You'll need a GitHub OAuth app and an `AUTH_SECRET` (generate one with `npx auth secret`).
 
-3. Start the dev server:
+2. Start the dev server:
 
    ```bash
    npm run dev
    ```
 
    The portal runs at [http://localhost:3000](http://localhost:3000).
+
+To test sign-in without real GitHub credentials, run `npm run test:e2e` — it
+starts a local mock GitHub server and generates a throwaway secret.
 
 ## Scripts
 

@@ -11,6 +11,20 @@ import { Callout } from 'nextra/components'
 How to add and edit pages on this docs portal. Everything is MDX files under
 `content/` — there is no CMS and no admin UI.
 
+## Previewing your changes locally
+
+You don't need GitHub sign-in or any environment variables to write docs:
+
+```bash
+npm ci
+npm run dev:local
+```
+
+Open [http://localhost:3000](http://localhost:3000). A blue banner confirms
+local preview mode (sign-in disabled, dev server only). Edit MDX files under
+`content/` and refresh to see your changes. Before opening a PR, run
+`npm run check-links` and `npm run lint`.
+
 ## Where content lives
 
 ```

@@ -1,4 +1,10 @@
-import { NextResponse } from 'next/server'
+import {
+  NextResponse,
+  type NextFetchEvent,
+  type NextMiddleware,
+  type NextRequest
+} from 'next/server'
+import type { NextAuthRequest } from 'next-auth'
 import { auth } from './auth'
 
 // Next.js 16 proxy (the renamed `middleware`). Runs on the Node.js runtime by
@@ -8,7 +14,7 @@ import { auth } from './auth'
 // paths are the ones below, each justified in a comment. The catch-all matcher
 // at the bottom lets proxy see /docs, /img/*, /_pagefind/*, RSC and _next/data
 // requests — i.e. everything that could leak doc content.
-export default auth((req) => {
+const gated = auth((req: NextAuthRequest) => {
   const { nextUrl } = req
   const { pathname, search } = nextUrl
   const session = req.auth
@@ -55,7 +61,17 @@ export default auth((req) => {
 
   // Active member → allow through.
   return NextResponse.next()
-})
+}) as unknown as NextMiddleware
+
+export default function proxy(req: NextRequest, event: NextFetchEvent) {
+  if (
+    process.env.NODE_ENV !== 'production' &&
+    process.env.LOCAL_PREVIEW === '1'
+  ) {
+    return NextResponse.next()
+  }
+  return gated(req, event)
+}
 
 export const config = {
   matcher: [

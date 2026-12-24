@@ -12,10 +12,10 @@ export default async function DocsLayout({
   children: ReactNode
 }) {
   const pageMap = await getPageMap()
+  const localPreview =
+    process.env.NODE_ENV !== 'production' && process.env.LOCAL_PREVIEW === '1'
   const navbar = (
-    <Navbar logo={<Logo />}>
-      <UserMenu />
-    </Navbar>
+    <Navbar logo={<Logo />}>{localPreview ? null : <UserMenu />}</Navbar>
   )
   const footer = <Footer>© {new Date().getFullYear()} MoraSpirit</Footer>
 
@@ -29,6 +29,20 @@ export default async function DocsLayout({
       sidebar={{ defaultMenuCollapseLevel: 1 }}
     >
       <LastVisitTracker />
+      {localPreview && (
+        <div
+          style={{
+            background: '#2F5BEA',
+            color: '#fff',
+            padding: '0.4rem 1rem',
+            fontSize: '0.8125rem',
+            textAlign: 'center'
+          }}
+        >
+          Local preview mode — sign-in is disabled. Only active on this dev
+          server, never in production.
+        </div>
+      )}
       {children}
     </Layout>
   )
