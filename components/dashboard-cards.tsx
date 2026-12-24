@@ -29,14 +29,3 @@ export function AddAppCard() {
     </div>
   )
 }
-
-/** A card linking to the full /docs/all listing, shown when apps exceed the landing limit. */
-export function ViewAllCard({ total }: { total: number }) {
-  return (
-    <Link href="/docs/all" className={styles.viewAllCard}>
-      <span className={styles.viewAllCount}>{total}</span>
-      <span className={styles.viewAllTitle}>View all docs</span>
-      <span className={styles.viewAllLink}>See every app →</span>
-    </Link>
-  )
-}
