@@ -7,7 +7,7 @@
     "dev": "next dev",
     "dev:local": "node scripts/dev-local.mjs",
     "build": "node scripts/check-links.mjs && next build",
-    "postbuild": "pagefind --site .next/server/app --output-path public/_pagefind",
+    "postbuild": "node scripts/build-search-index.mjs",
     "start": "next start",
     "lint": "eslint .",
     "check-links": "node scripts/check-links.mjs",
