@@ -1,0 +1,583 @@
+---
+title: Docs Portal
+sidebarTitle: Docs Portal
+description: How to write, publish and operate the MoraSpirit docs portal.
+---
+
+import { Callout } from 'nextra/components'
+
+# Docs Portal
+
+## 1. Application Overview
+
+### Application name
+
+MoraSpirit Docs Portal (`MSP-docs-portal`).
+
+### Purpose of the application
+
+Internal documentation portal for MoraSpirit, deployed at
+[docs.moraspirit.com](https://docs.moraspirit.com). Everything MoraSpirit builds
+is written down here: setup, deployment, architecture and API docs for every app
+from the Web & Tech pillar.
+
+### Problems it solves
+
+- Documentation was scattered across repos and hard for new developers to find.
+- Internal docs need to stay private to MoraSpirit members.
+- Handover needs a consistent structure so a new developer can pick up any app.
+
+### Main features and functionalities
+
+- MDX-authored docs rendered by Nextra 4, with sidebar navigation and Pagefind search.
+- GitHub OAuth sign-in restricted to active members of the `moraspirit` org.
+- Simple dashboard (`/docs`) with one tile per documented app.
+- `npm run new-app -- <slug>` scaffolds a new app's docs from a 13-section template.
+- Build-time internal link checking and local preview without credentials.
+
+### Target users
+
+MoraSpirit members — developers, writers and maintainers who need to read,
+write or hand over internal documentation.
+
+### Current development status
+
+Active.
+
+## 2. Project Information
+
+### Project creation/background
+
+[PLACEHOLDER] When and why the portal was started.
+
+### Development timeline
+
+| Date | Milestone |
+| --- | --- |
+| [PLACEHOLDER] | Initial portal and GitHub org auth |
+| [PLACEHOLDER] | Dashboard, local preview mode, 13-section template |
+
+### Current version
+
+No semantic version. Production tracks the `main` branch.
+
+### GitHub/GitLab repository links
+
+- [moraspirit/MSP-docs-portal](https://github.com/moraspirit/MSP-docs-portal)
+
+### Live application URL
+
+[docs.moraspirit.com](https://docs.moraspirit.com) — private, org members only.
+
+### Related projects or dependencies
+
+- [Nextra 4](https://nextra.site) and `nextra-theme-docs`
+- [Auth.js v5](https://authjs.dev) with the GitHub provider
+- [Pagefind](https://pagefind.app) for static search
+
+### Previous developers and current maintainers
+
+[PLACEHOLDER] GitHub handles of past contributors and current maintainers.
+
+## 3. System Architecture
+
+### Overall system architecture
+
+Next.js 16 App Router with two surface styles: a standalone dashboard at `/docs`
+and Nextra 4's `(docs)` catch-all route for MDX pages under `/docs/<app>`.
+`proxy.ts` gates every non-public request with `auth()` before any page or asset
+is served. MDX pages are statically prerendered; Pagefind indexes the prerendered
+HTML after `next build`. There is no database or CMS.
+
+### Architecture diagrams
+
+[PLACEHOLDER] Insert high-level architecture diagram here (store images in `public/img/docs-portal/`).
+
+### Frontend and backend structure
+
+- `app/` — root layout, `/docs` dashboard, `(docs)` Nextra catch-all, `/login`, `/not-member`, `/api/auth/[...nextauth]`.
+- `components/` — dashboard header, auth layout, UI kit.
+- `content/` — MDX documents and `_meta.ts` sidebar configuration.
+- `lib/` — app registry (`apps.ts`), auth configuration, fonts, utilities.
+- `auth.ts`, `proxy.ts`, `next.config.mjs` — auth callbacks, request gate, headers and redirects.
+- `scripts/` — link checker, search index builder, local dev launcher, app scaffolder.
+
+### Communication between components
+
+MDX pages are built from `content/` at build time. `lib/apps.ts` mirrors the
+`content/docs/` folders to drive the dashboard tiles, "Add an app" link and 404
+suggestions. `UserMenu` reads the session client-side so MDX pages stay static.
+
+### External services and integrations
+
+- GitHub OAuth + org membership API (`read:user read:org`) for authentication.
+- Vercel for hosting, preview deployments and environment variables.
+
+### Data flow diagrams
+
+[PLACEHOLDER] Describe or link the sign-in and request-gate data flow.
+
+## 4. Technology Stack
+
+Include specific versions where relevant.
+
+### Frontend technologies
+
+- React 19.3.1, TypeScript strict mode
+- Tailwind CSS 4.1 (`@tailwindcss/postcss`), CSS Modules for `/docs/all`
+- `next/font/google` (Inter, Space Grotesk, Poppins, JetBrains Mono)
+
+### Backend technologies
+
+- Next.js 16.5.1 App Router, route handlers and Proxy (middleware), Node.js runtime
+- `next-auth` 5.0.0-beta.32 (Auth.js v5) with JWT sessions
+
+### Database technologies
+
+None. Content lives in MDX files; `localStorage` is used only in the browser.
+
+### Frameworks and libraries
+
+- `nextra` 4.6.1, `nextra-theme-docs` 4.6.1
+- `@radix-ui/react-dialog` 1.1.15
+- `clsx` 2.1.1, `tailwind-merge` 3.3.1
+- `pagefind` 1.6.0, `@playwright/test` 1.66.0
+- `zod` pinned to 4.1.12 via `overrides` (see §11)
+
+### Hosting and infrastructure
+
+Vercel — production from `main`, preview deployments per PR.
+
+### Third-party services and APIs
+
+- GitHub OAuth app and `GET /user/memberships/orgs/moraspirit`
+- Pagefind static search index in `public/_pagefind/`
+
+## 5. Project Structure
+
+### Repository and folder structure
+
+```text
+app/            routes, layouts, global CSS
+  (docs)/       Nextra catch-all for MDX pages
+  docs/         standalone dashboard (/docs, /docs/all)
+  login/        sign-in page
+  not-member/   blocked-access page
+components/     header, auth layout, UI kit
+content/        MDX docs and _meta.ts sidebar order
+lib/            app registry, auth config, fonts, cn()
+public/         images, robots.txt, generated _pagefind/
+scripts/        check-links, build-search-index, dev-local, new-app
+templates/      app-docs/index.mdx scaffold template
+tests/e2e/      Playwright suite + mock GitHub server
+```
+
+### Explanation of important directories
+
+- `content/docs/<app>/index.mdx` — the single 13-section document for that app.
+- `public/img/` — images referenced from MDX with absolute `/img/...` paths.
+- `public/_pagefind/` — generated search index (rebuilt on `postbuild`).
+- `tests/mocks/github-mock.mjs` — local GitHub OAuth/API mock for E2E tests.
+
+### Important configuration files
+
+- `next.config.mjs` — root redirect to `/docs`, security headers, Nextra `search.codeblocks: false`, `experimental.globalNotFound`.
+- `auth.ts` — GitHub provider, membership check, JWT/session callbacks.
+- `proxy.ts` — auth gate matcher and public-path allowlist.
+- `mdx-components.tsx`, `tsconfig.json`, `eslint.config.mjs`, `playwright.config.ts`.
+
+### Main entry points
+
+- `app/layout.tsx` — root HTML, fonts, metadata, global CSS.
+- `app/docs/page.tsx` — dashboard with one tile per app.
+- `app/(docs)/[[...mdxPath]]/page.tsx` — renders MDX pages via Nextra's wrapper.
+
+### Important modules and components
+
+- `lib/apps.ts` — hand-maintained `APPS` registry; must stay in sync with `content/docs/`.
+- `lib/auth-config.ts` — org name, session/membership labels.
+- `components/auth/auth-split-layout.tsx` — shared layout for `/login`, `/not-member` and 404.
+- `components/user-menu.tsx` — client-side avatar, handle and sign-out.
+
+## 6. Database Documentation
+
+### Database type and version
+
+Not applicable — there is no database.
+
+### Database architecture
+
+Not applicable. MDX files under `content/` are the source of truth.
+
+### Tables and relationships
+
+Not applicable.
+
+### ER diagrams
+
+Not applicable.
+
+### Important fields and their purposes
+
+Not applicable.
+
+### Database migrations and backup procedures
+
+Not applicable. Content and configuration are versioned in Git.
+
+## 7. API Documentation
+
+### Available API endpoints
+
+- `GET/POST /api/auth/[...nextauth]` — Auth.js handler (sign-in, callback, session, sign-out).
+- `/docs/*` — server-rendered documentation pages (no REST API).
+
+### HTTP methods
+
+GET and POST on the Auth.js route; GET on all documentation routes.
+
+### Request and response formats
+
+HTML for pages; Auth.js JSON/redirect responses on `/api/auth/*`.
+
+### Authentication and authorization
+
+Session cookie (httpOnly, `SameSite=Lax`, 7 days). `proxy.ts` verifies the
+session and active org membership on every non-public request.
+
+### Error responses
+
+- 307 redirect to `/login?callbackUrl=...` when unauthenticated.
+- 307 redirect to `/not-member?reason=removed` when membership is no longer active.
+- 404 via `app/global-not-found.tsx` with closest-page suggestions from `lib/apps.ts`.
+
+### External API integrations
+
+`GET /user/memberships/orgs/${ALLOWED_ORG}` on the GitHub API, uncached, to
+verify active membership at sign-in and at most once an hour thereafter.
+
+## 8. Development Environment Setup
+
+This is one of the most important sections for future developers.
+
+### Prerequisites and required software
+
+- Node.js (see `package.json` engines / current LTS) and npm
+- Git, with access to the private `moraspirit/MSP-docs-portal` repo
+
+### Repository cloning instructions
+
+```bash
+git clone git@github.com:moraspirit/MSP-docs-portal.git
+cd MSP-docs-portal
+npm ci
+```
+
+### Environment variable configuration
+
+Writers need no credentials — use `npm run dev:local`. Maintainers testing real
+GitHub sign-in copy `.env.example` to `.env.local` and fill in:
+
+| Variable | Description |
+| --- | --- |
+| `AUTH_SECRET` | **Secret** — encrypts the session JWT (`npx auth secret`). |
+| `AUTH_GITHUB_ID` | GitHub OAuth app client ID (public). |
+| `AUTH_GITHUB_SECRET` | **Secret** — GitHub OAuth app client secret. |
+| `AUTH_URL` | Base URL of the deployment (e.g. local origin). |
+| `ALLOWED_ORG` | GitHub org required for access (`moraspirit`). |
+
+<Callout type="warning">
+  Never commit `.env.local` or real values for any secret. `.env.example` lists
+  variable names only.
+</Callout>
+
+### Local development setup
+
+```bash
+npm run dev:local   # writers: sign-in disabled, local preview banner
+npm run dev         # maintainers: real GitHub OAuth flow
+```
+
+Open `http://localhost:3000`. `scripts/dev-local.mjs` sets `LOCAL_PREVIEW=1`,
+generates a throwaway in-memory `AUTH_SECRET` and dummy GitHub credentials, and
+removes `AUTH_URL` / `E2E_TEST_MODE`. This bypass is active only in development.
+
+To write MDX: put content in `content/docs/<app>/index.mdx`, start with YAML
+frontmatter (`title`, `sidebarTitle`, `description`), followed by a single `#`
+heading and the 13 numbered `##` sections.
+
+```mdx
+---
+title: Docs Portal
+sidebarTitle: Docs Portal
+description: How to write, publish and operate the MoraSpirit docs portal.
+---
+
+# Docs Portal
+```
+
+Sidebar order comes from `_meta.ts`, not filenames:
+
+- `content/docs/_meta.ts` orders the apps.
+- `content/docs/<app>/_meta.ts` has a single `index: '<App name>'` entry.
+
+Keys must exactly match folder/file names or the page silently disappears.
+Images go in `public/img/<app>/` and are referenced as `/img/<app>/file.png`.
+Fenced code blocks are syntax-highlighted with a copy button; import `Callout`
+from `nextra/components` for notes and warnings. Use absolute paths for internal
+links, e.g. `[Setup](/docs/moraspirit-web)`.
+
+To add a new app:
+
+```bash
+npm run new-app -- <slug>
+```
+
+This creates `content/docs/<slug>/index.mdx` from `templates/app-docs/index.mdx`
+with `[PLACEHOLDER]` prompts, writes `_meta.ts`, and registers the app in both
+`content/docs/_meta.ts` and `lib/apps.ts`. Replace every `[PLACEHOLDER]` before
+opening a PR — the build does not reject them.
+
+### Running frontend and backend
+
+Single Next.js process on port 3000; no separate backend or database service.
+
+### Database setup
+
+Not applicable.
+
+### Running tests
+
+```bash
+npm run check-links       # absolute internal links in MDX
+npm run lint              # ESLint
+npm run build             # check-links + next build + Pagefind index
+npm run test:e2e:install  # one-time Playwright Chromium install
+npm run test:e2e          # auth/search/404 suite against a mock GitHub server
+```
+
+### Common setup issues
+
+- **Missing Playwright browser:** run `npm run test:e2e:install`.
+- **Local auth bypass not working:** it requires `NODE_ENV !== 'production'` and `LOCAL_PREVIEW=1` (use `npm run dev:local`).
+- **Page missing from sidebar:** check the exact key in `_meta.ts`.
+- **Broken link fails the build:** `npm run check-links` reports the file and target.
+
+## 9. Deployment & Infrastructure
+
+### Hosting environment
+
+Vercel project for `moraspirit/MSP-docs-portal`.
+
+### Server/infrastructure details
+
+[PLACEHOLDER] Vercel team, project ID and region (if custom).
+
+### Deployment architecture
+
+Static MDX pages + server-rendered dashboard/login + `proxy.ts` middleware.
+`postbuild` runs `scripts/build-search-index.mjs`, which stages prerendered HTML
+and runs Pagefind into `public/_pagefind/`.
+
+### CI/CD pipeline
+
+- `.github/workflows/e2e.yml` runs the Playwright E2E suite on PRs using a mock
+  GitHub server and a throwaway `AUTH_SECRET`.
+- Vercel builds every PR for preview and deploys `main` to production.
+
+### Build and deployment steps
+
+1. Branch off `dev`, make changes, verify with `npm run build` and `npm run lint`.
+2. Open a PR into `dev`, review the Vercel preview and CI checks.
+3. Merge into `dev`; a maintainer merges `dev` into `main` to publish.
+
+Never push directly to `main` or `dev`.
+
+### Domain and DNS configuration
+
+`docs.moraspirit.com` configured in Vercel Domains.
+[PLACEHOLDER] DNS provider and record owner.
+
+### SSL configuration
+
+Managed automatically by Vercel; `next.config.mjs` sets
+`Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`.
+
+### Rollback procedures
+
+Revert the offending commit on `main` (or promote a previous Vercel deployment)
+and redeploy. Because content is static, a revert restores both pages and search
+index on the next build.
+
+## 10. Authentication & Security
+
+<Callout type="warning">
+  Never include actual passwords, API secrets, private keys, or access tokens in
+  documentation. Document variable names and rotation procedures only.
+</Callout>
+
+### Login and registration mechanisms
+
+"Sign in with GitHub" via Auth.js v5. Only active members of the `moraspirit`
+org are issued a session; pending or non-members land on `/not-member`. There is
+no self-registration — a maintainer invites members in GitHub org settings.
+
+### User roles and permissions
+
+No per-page roles. Active org member = read access to everything; everyone else
+= no access.
+
+### Authentication flow
+
+1. `/login` starts GitHub OAuth with scopes `read:user read:org`.
+2. `signIn` callback fetches `GET /user/memberships/orgs/moraspirit`.
+3. Active membership creates a JWT session (7 days) and redirects to `callbackUrl`.
+4. Pending/none sets a short-lived signed `ms_nm` cookie and redirects to `/not-member?reason=not` or `pending`, without a session.
+5. `proxy.ts` checks `session?.user` and `session.membership === 'active'` on every protected request.
+
+### Authorization mechanisms
+
+`proxy.ts` matcher `'/((?!_next/static|_next/image|favicon.ico|robots.txt).*)'`
+intentionally does **not** exclude `/_pagefind/*` or `/img/*`, so search assets
+and images remain gated behind the same session check.
+
+### Security considerations
+
+- `robots.txt` disallows all crawlers; all routes send `X-Robots-Tag: noindex, nofollow`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`.
+- Membership is re-checked at most once per hour; a removed user loses access at their next re-check (within ~60 minutes).
+- `callbackUrl` is validated as a safe relative path.
+- `accessToken` is kept in the JWT and never exposed in the session object.
+
+### Secret and credential management
+
+| Variable | Secret? | Purpose |
+| --- | --- | --- |
+| `AUTH_SECRET` | **Yes** | Encrypts the session JWT. |
+| `AUTH_GITHUB_SECRET` | **Yes** | GitHub OAuth app client secret. |
+| `AUTH_GITHUB_ID` | No | GitHub OAuth app client ID. |
+
+Secrets live in `.env.local` locally and Vercel project environment variables
+in production. To rotate `AUTH_SECRET`: run `npx auth secret`, update Vercel and
+`.env.local`, then redeploy — this invalidates **all sessions** immediately,
+which is also how all sessions are revoked in an emergency. To rotate
+`AUTH_GITHUB_SECRET`: generate a new secret in GitHub (org → Settings → Developer
+settings → OAuth Apps), update Vercel, redeploy, then delete the old secret;
+existing sessions are unaffected.
+
+## 11. Maintenance & Troubleshooting
+
+### Common issues and solutions
+
+- **Invite still pending:** accept the GitHub org invitation; until then `/not-member?reason=pending`.
+- **Removed user still has access:** membership re-check is hourly. Rotate `AUTH_SECRET` to revoke all sessions immediately.
+- **Build fails on a broken link or missing image:** run `npm run check-links` for the exact file and target.
+- **Pagefind search returns nothing:** ensure `npm run build` ran `postbuild` to regenerate `public/_pagefind/`.
+
+### Known bugs
+
+[PLACEHOLDER] Open issues and workarounds.
+
+### Error logs and where to find them
+
+[PLACEHOLDER] Vercel runtime logs / log drain location.
+
+### Monitoring tools
+
+[PLACEHOLDER] Uptime checks, error tracking and alerting.
+
+### Backup and recovery
+
+All content and configuration are in Git; recovery is a Git restore or revert.
+
+### Regular maintenance tasks
+
+Monthly dependency updates:
+
+```bash
+npm outdated
+npm install            # after bumping versions in package.json
+npm run build          # build + link check + search index
+npm run lint
+npm run test:e2e
+```
+
+Skim changelogs for major bumps of Next.js, Nextra, `next-auth` and Pagefind.
+Do not remove or raise the `zod` 4.1.12 `overrides` pin without re-running the
+build and E2E suite — a newer `zod` regressed a schema check Nextra relies on.
+
+## 12. Future Development & Handover
+
+This section is especially important for handover to the next developer.
+
+### Currently unfinished features
+
+[PLACEHOLDER] Work in progress and what remains.
+
+### Known limitations
+
+- No per-page permissions; org membership is the entire access model.
+- Membership revocation takes up to ~1 hour unless `AUTH_SECRET` is rotated.
+- Content is a hand-maintained mirror in `lib/apps.ts`, not generated from `content/`.
+
+### Pending tasks
+
+[PLACEHOLDER] Prioritised backlog.
+
+### Suggested improvements
+
+- Generate `lib/apps.ts` from `content/docs/` so the registry cannot drift.
+- Add a script to detect leftover `[PLACEHOLDER]` markers in `content/`.
+
+### Technical debt
+
+- `CLAUDE.md` still states "Tailwind only, no CSS modules", while `components/dashboard.module.css` exists for `/docs/all` and `AppHeader`.
+- `components/ui/app-icon.tsx` is currently unused.
+
+### Areas requiring refactoring
+
+[PLACEHOLDER] Code that needs attention and why.
+
+### Development notes for the next developer
+
+- Read `AGENTS.md` — this Next.js version has breaking changes; check `node_modules/next/dist/docs/` before writing code.
+- MDX pages are statically prerendered; `UserMenu` is a client component so reading the session server-side in `(docs)/layout.tsx` would break static generation and Pagefind indexing.
+- The 13-section template lives in `templates/app-docs/index.mdx`; keep it aligned with the docs in `content/docs/docs-portal/index.mdx`.
+
+### Things to be careful about when modifying the application
+
+- Keep `lib/apps.ts` in sync with `content/docs/<slug>/index.mdx` (sidebar and dashboard).
+- Keys in `_meta.ts` must match filenames exactly.
+- Do not exclude `/_pagefind/*` or `/img/*` from `proxy.ts` — TC-11 asserts they are gated.
+- Never put real secrets or tokens in MDX or commit messages.
+- Never push to `main`; use a branch per phase and Conventional Commits without AI attribution.
+
+## 13. References & Resources
+
+### Repository links
+
+- [moraspirit/MSP-docs-portal](https://github.com/moraspirit/MSP-docs-portal)
+
+### Figma/design files
+
+None.
+
+### API documentation
+
+- [Auth.js v5](https://authjs.dev)
+- [GitHub REST API — Organization memberships](https://docs.github.com/en/rest/orgs/members)
+
+### Related technical documentation
+
+- [Next.js 16](https://nextjs.org/docs)
+- [Nextra 4](https://nextra.site/docs)
+- [Tailwind CSS 4](https://tailwindcss.com/docs)
+- [Pagefind](https://pagefind.app/docs/)
+
+### External service documentation
+
+- [Vercel](https://vercel.com/docs)
+- [GitHub OAuth apps](https://docs.github.com/en/apps/oauth-apps)
+
+### Important discussions and decisions
+
+[PLACEHOLDER] Links to ADRs, issues or PRs where key decisions were made.

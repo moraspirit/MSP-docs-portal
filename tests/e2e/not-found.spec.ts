@@ -13,9 +13,9 @@ test('TC-08 a broken link shows the 404 page', async ({ page, request }) => {
     page,
     request,
     { login: 'alice', membership: 'active' },
-    { start: '/docs/finix/intro' }
+    { start: '/docs/finix' }
   )
-  await expect(page).toHaveURL(/\/docs\/finix\/intro$/)
+  await expect(page).toHaveURL(/\/docs\/finix$/)
 
   const resp = await page.goto('/docs/this-page-does-not-exist')
   expect(resp?.status()).toBe(404)

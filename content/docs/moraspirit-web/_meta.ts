@@ -1,9 +1,7 @@
 import type { MetaRecord } from 'nextra'
 
 const meta: MetaRecord = {
-  intro: 'Introduction',
-  setup: 'Setup',
-  deploy: 'Deploy'
+  index: 'MoraSpirit Web'
 }
 
 export default meta

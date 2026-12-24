@@ -1,15 +1,14 @@
-// Scaffold a new app's docs from templates/app-docs/ and register it in both
-// the docs sidebar and the dashboard. Usage:
+// Scaffold a new app's docs from templates/app-docs/index.mdx and register it in
+// both the docs sidebar and the dashboard. Usage:
 //
 //   npm run new-app -- <slug>
 //
 // <slug> is the URL segment: lowercase letters, digits and hyphens only
-// (e.g. "billing-api"). It becomes content/docs/<slug>/ with intro/setup/
-// deploy/faq pages, an app _meta.ts, an entry in content/docs/_meta.ts (the
-// Nextra sidebar), and an entry in lib/apps.ts (the dashboard app cards).
+// (e.g. "billing-api"). It becomes content/docs/<slug>/index.mdx (the 13-section
+// template), an app _meta.ts, an entry in content/docs/_meta.ts (the Nextra
+// sidebar), and an entry in lib/apps.ts (the dashboard app tiles).
 
 import {
-  readdirSync,
   readFileSync,
   writeFileSync,
   existsSync,
@@ -19,7 +18,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
-const templatesDir = join(root, 'templates', 'app-docs')
+const templatePath = join(root, 'templates', 'app-docs', 'index.mdx')
 const docsDir = join(root, 'content', 'docs')
 const docsMetaPath = join(docsDir, '_meta.ts')
 const appsPath = join(root, 'lib', 'apps.ts')
@@ -31,15 +30,6 @@ const DASH_PALETTE = [
   { color: 'mint', tileColor: '#12b886', textColor: '#0c7a59' },
   { color: 'coral', tileColor: '#ff6b4a', textColor: '#a83218' }
 ]
-
-// Pages to scaffold, in sidebar order, with their labels.
-const PAGES = [
-  ['intro', 'Introduction'],
-  ['setup', 'Setup'],
-  ['deploy', 'Deploy'],
-  ['faq', 'FAQ']
-]
-const PAGE_ORDER = PAGES.map(([slug]) => slug)
 
 function fail(msg) {
   console.error(`new-app: ${msg}`)
@@ -68,24 +58,20 @@ const title = slug
   .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
   .join(' ')
 
-// --- copy the templates, replacing the __SLUG__ token -------------------------
+// --- copy the template, replacing the __SLUG__ token --------------------------
 mkdirSync(destDir, { recursive: true })
 
-const templateFiles = readdirSync(templatesDir).filter((f) => f.endsWith('.mdx'))
-for (const file of templateFiles) {
-  const content = readFileSync(join(templatesDir, file), 'utf8').replaceAll(
-    '__SLUG__',
-    slug
-  )
-  writeFileSync(join(destDir, file), content)
-}
+const template = readFileSync(templatePath, 'utf8').replaceAll(
+  '__SLUG__',
+  slug
+)
+writeFileSync(join(destDir, 'index.mdx'), template)
 
-// --- write the app's _meta.ts (page order) ------------------------------------
-const metaEntries = PAGES.map(([p, label]) => `  ${p}: '${label}'`).join(',\n')
+// --- write the app's _meta.ts (single 13-section page) ------------------------
 const appMeta = `import type { MetaRecord } from 'nextra'
 
 const meta: MetaRecord = {
-${metaEntries}
+  index: '${title}'
 }
 
 export default meta
@@ -116,7 +102,7 @@ try {
   )
 }
 
-// --- register the app in lib/apps.ts (dashboard cards) ------------------------
+// --- register the app in lib/apps.ts (dashboard tiles) ------------------------
 let dashRegistered = false
 try {
   const src = readFileSync(appsPath, 'utf8')
@@ -137,7 +123,6 @@ try {
     const count = (src.match(/slug:\s*'/g) || []).length
     const { color, tileColor, textColor } = DASH_PALETTE[count % DASH_PALETTE.length]
     const icon = slug.charAt(0).toUpperCase()
-    const pageList = PAGES.map(([p, label]) => `      ['${p}', '${label}']`).join(',\n')
 
     const entry =
       `${needsComma ? ',' : ''}\n  {\n` +
@@ -148,7 +133,7 @@ try {
       `    tileColor: '${tileColor}',\n` +
       `    textColor: '${textColor}',\n` +
       `    icon: '${icon}',\n` +
-      `    pages: pages('${slug}', [\n${pageList}\n    ])\n` +
+      `    pages: [{ slug: 'index', title: 'Documentation', href: '/docs/${slug}' }]\n` +
       `  }\n`
 
     writeFileSync(appsPath, before + entry + after)
@@ -161,19 +146,19 @@ try {
 }
 
 // --- report -------------------------------------------------------------------
-console.log(`\nCreated content/docs/${slug}/ with: ${PAGE_ORDER.join(', ')}`)
+console.log(`\nCreated content/docs/${slug}/index.mdx from the 13-section template`)
 if (registered) {
   console.log(`Registered "${slug}" ("${title}") in content/docs/_meta.ts (sidebar)`)
 } else {
   console.log(`Add this to content/docs/_meta.ts manually:  '${slug}': '${title}'`)
 }
 if (dashRegistered) {
-  console.log(`Registered "${slug}" in lib/apps.ts (dashboard card)`)
+  console.log(`Registered "${slug}" in lib/apps.ts (dashboard tile)`)
 } else {
-  console.log(`Add "${slug}" to lib/apps.ts manually for the dashboard card.`)
+  console.log(`Add "${slug}" to lib/apps.ts manually for the dashboard tile.`)
 }
 console.log('\nNext steps:')
-console.log(`  1. Fill in the [PLACEHOLDER] markers in content/docs/${slug}/*.mdx`)
+console.log(`  1. Fill in every [PLACEHOLDER] in content/docs/${slug}/index.mdx`)
 console.log(`  2. Edit the description / colour / icon in lib/apps.ts if needed`)
 console.log(`  3. npm run build   (verifies links)`)
 console.log('')

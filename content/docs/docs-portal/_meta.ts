@@ -1,8 +1,7 @@
 import type { MetaRecord } from 'nextra'
 
 const meta: MetaRecord = {
-  'writer-guide': "Writer's Guide",
-  maintenance: 'Maintenance'
+  index: 'Docs Portal'
 }
 
 export default meta

@@ -16,11 +16,13 @@ test('TC-02 active member signs in and lands on the original page', async ({
     page,
     request,
     { login: 'alice', membership: 'active' },
-    { start: '/docs/moraspirit-web/setup' }
+    { start: '/docs/moraspirit-web' }
   )
 
-  await expect(page).toHaveURL(/\/docs\/moraspirit-web\/setup$/)
-  await expect(page.getByRole('heading', { name: 'Setup', level: 1 })).toBeVisible()
+  await expect(page).toHaveURL(/\/docs\/moraspirit-web$/)
+  await expect(
+    page.getByRole('heading', { name: 'MoraSpirit Web', level: 1 })
+  ).toBeVisible()
   // Header reflects the signed-in user (client-side session).
   await expect(page.getByText('@alice')).toBeVisible()
 
@@ -41,7 +43,7 @@ test('TC-03 non-member is blocked, sees /not-member, no session cookie', async (
     page,
     request,
     { login: 'mallory', membership: 'none' },
-    { start: '/docs/finix/api' }
+    { start: '/docs/finix' }
   )
 
   await expect(page).toHaveURL(/\/not-member\?reason=not/)

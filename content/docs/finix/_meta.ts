@@ -1,8 +1,7 @@
 import type { MetaRecord } from 'nextra'
 
 const meta: MetaRecord = {
-  intro: 'Introduction',
-  api: 'API'
+  index: 'Finix'
 }
 
 export default meta

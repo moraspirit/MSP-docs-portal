@@ -1,6 +1,6 @@
 /**
  * The app registry, mirroring content/docs/<slug>/. One entry per documented
- * app, in sidebar order. Drives the dashboard cards and the 404 page's
+ * app, in sidebar order. Drives the dashboard tiles and the 404 page's
  * "Maybe you meant" suggestions. Descriptions summarise what each app's docs
  * cover (not invented product claims).
  *
@@ -34,14 +34,6 @@ export type FlatPage = {
   color: AppColor
 }
 
-function pages(appSlug: string, entries: [string, string][]): AppPage[] {
-  return entries.map(([slug, title]) => ({
-    slug,
-    title,
-    href: `/docs/${appSlug}/${slug}`
-  }))
-}
-
 export const APPS: AppInfo[] = [
   {
     slug: 'moraspirit-web',
@@ -51,11 +43,7 @@ export const APPS: AppInfo[] = [
     tileColor: '#2b47e8',
     textColor: '#2338c9',
     icon: 'W',
-    pages: pages('moraspirit-web', [
-      ['intro', 'Introduction'],
-      ['setup', 'Setup'],
-      ['deploy', 'Deploy']
-    ])
+    pages: [{ slug: 'index', title: 'Documentation', href: '/docs/moraspirit-web' }]
   },
   {
     slug: 'finix',
@@ -65,10 +53,7 @@ export const APPS: AppInfo[] = [
     tileColor: '#12b886',
     textColor: '#0c7a59',
     icon: 'F',
-    pages: pages('finix', [
-      ['intro', 'Introduction'],
-      ['api', 'API']
-    ])
+    pages: [{ slug: 'index', title: 'Documentation', href: '/docs/finix' }]
   },
   {
     slug: 'docs-portal',
@@ -78,7 +63,7 @@ export const APPS: AppInfo[] = [
     tileColor: '#7a5be0',
     textColor: '#5b3ec4',
     icon: 'D',
-    pages: pages('docs-portal', [['writer-guide', "Writer's Guide"]])
+    pages: [{ slug: 'index', title: 'Documentation', href: '/docs/docs-portal' }]
   }
 ]
 
@@ -87,8 +72,8 @@ export function firstPage(app: AppInfo): AppPage {
   return app.pages[0]
 }
 
-/** The writer guide — used by the "Add an app" and "Start here" cards. */
-export const WRITER_GUIDE_HREF = '/docs/docs-portal/writer-guide'
+/** The docs portal guide — used by the "Add an app" card. */
+export const WRITER_GUIDE_HREF = '/docs/docs-portal'
 
 /** Every doc page as a flat list. */
 export function allPages(): FlatPage[] {

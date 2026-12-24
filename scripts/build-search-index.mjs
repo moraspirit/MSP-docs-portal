@@ -54,6 +54,7 @@ if (sources.size === 0) {
 }
 
 rmSync(stagingDir, { recursive: true, force: true })
+rmSync(outputDir, { recursive: true, force: true })
 mkdirSync(stagingDir, { recursive: true })
 
 for (const [route, file] of sources) {

@@ -9,7 +9,7 @@ test.beforeEach(async ({ request }) => {
 test('TC-01 unauthenticated /docs/* redirects to /login with callbackUrl', async ({
   page
 }) => {
-  await page.goto('/docs/finix/api')
+  await page.goto('/docs/finix')
   await expect(page).toHaveURL(
     /\/login\?callbackUrl=%2Fdocs%2Ffinix%2Fapi$/
   )

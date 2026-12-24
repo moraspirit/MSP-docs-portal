@@ -74,7 +74,7 @@ export default async function LoginPage({
           <p className="text-center text-[13px] text-muted">
             Not in the org yet?{' '}
             <Link
-              href="/docs/docs-portal/maintenance"
+              href="/docs/docs-portal"
               className="font-semibold text-accent"
             >
               Ask a maintainer

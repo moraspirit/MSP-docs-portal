@@ -33,8 +33,8 @@ test('TC-09 an expired session requires login again', async ({
     { name: SESSION_COOKIE, value: expired, url: APP_BASE }
   ])
 
-  await page.goto('/docs/finix/api')
-  await expect(page).toHaveURL(/\/login\?callbackUrl=%2Fdocs%2Ffinix%2Fapi$/)
+  await page.goto('/docs/finix')
+  await expect(page).toHaveURL(/\/login\?callbackUrl=%2Fdocs%2Ffinix$/)
 })
 
 // TC-12 (new)
@@ -46,9 +46,9 @@ test('TC-12 a removed user loses access at the next hourly re-check', async ({
     page,
     request,
     { login: 'dave', membership: 'active' },
-    { start: '/docs/moraspirit-web/intro' }
+    { start: '/docs/moraspirit-web' }
   )
-  await expect(page).toHaveURL(/\/docs\/moraspirit-web\/intro$/)
+  await expect(page).toHaveURL(/\/docs\/moraspirit-web$/)
 
   // Remove dave from the org, then fast-forward past the 1-hour re-check window.
   await setMockMembership(request, 'dave', 'none')
@@ -56,7 +56,7 @@ test('TC-12 a removed user loses access at the next hourly re-check', async ({
 
   // The next protected navigation triggers the jwt re-check -> membership
   // 'removed' -> proxy sends them to /not-member?reason=removed.
-  await page.goto('/docs/finix/api')
+  await page.goto('/docs/finix')
   await expect(page).toHaveURL(/\/not-member\?reason=removed/)
   await expect(
     page.getByRole('heading', { name: /access has ended/i })

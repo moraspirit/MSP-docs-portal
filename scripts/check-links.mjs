@@ -30,7 +30,7 @@ function walk(dir, test) {
   return out
 }
 
-/** Map a content file path to its route, e.g. docs/finix/api.mdx -> /docs/finix/api */
+/** Map a content file path to its route, e.g. docs/finix/index.mdx -> /docs/finix */
 function fileToRoute(file) {
   let rel = relative(contentDir, file).split('\\').join('/')
   rel = rel.replace(/\.(md|mdx)$/, '')

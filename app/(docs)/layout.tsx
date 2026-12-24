@@ -3,7 +3,6 @@ import { Footer, Layout, Navbar } from 'nextra-theme-docs'
 import { getPageMap } from 'nextra/page-map'
 import { Logo } from '../logo'
 import { UserMenu } from '@/components/user-menu'
-import { LastVisitTracker } from '@/components/last-visit-tracker'
 import 'nextra-theme-docs/style.css'
 
 export default async function DocsLayout({
@@ -28,7 +27,6 @@ export default async function DocsLayout({
       footer={footer}
       sidebar={{ defaultMenuCollapseLevel: 1 }}
     >
-      <LastVisitTracker />
       {localPreview && (
         <div
           style={{
