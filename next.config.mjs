@@ -35,5 +35,12 @@ export default withNextra({
   },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }]
+  },
+  async redirects() {
+    // The dashboard at /docs is the home of the portal, so the bare root sends
+    // people there. Combined with the auth gate this also makes /docs the
+    // landing page after signing in from the root. Temporary (307) so it isn't
+    // cached hard while the portal is still taking shape.
+    return [{ source: '/', destination: '/docs', permanent: false }]
   }
 })

@@ -1,4 +1,14 @@
-import { signIn } from '@/auth'
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { AuthSplitLayout } from '@/components/auth/auth-split-layout'
+import { AuthBottomLeft } from '@/components/auth/auth-bottom-left'
+import { ScopesDialog } from '@/components/auth/scopes-dialog'
+import { ContinueWithGithubButton } from '@/components/auth/auth-buttons'
+import { ReadOnlyField } from '@/components/ui/read-only-field'
+import { LockIcon, ArrowRightIcon, CheckIcon } from '@/components/ui/icons'
+import { ALLOWED_ORG } from '@/auth'
+
+export const metadata: Metadata = { title: 'Sign in' }
 
 type SearchParams = Promise<{ callbackUrl?: string }>
 
@@ -17,106 +27,61 @@ export default async function LoginPage({
   const target = safeCallback(callbackUrl)
 
   return (
-    <main
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '2rem',
-        fontFamily: 'var(--font-inter), system-ui, sans-serif'
-      }}
-    >
-      <div
-        style={{
-          width: '100%',
-          maxWidth: 380,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: '1rem',
-          textAlign: 'center',
-          padding: '2.5rem 2rem',
-          border: '1px solid rgba(0,0,0,0.1)',
-          borderRadius: 16,
-          boxShadow: '0 8px 30px rgba(0,0,0,0.06)'
-        }}
-      >
-        <span
-          aria-hidden
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: 48,
-            height: 48,
-            borderRadius: 12,
-            background: '#2F5BEA',
-            color: '#fff',
-            fontFamily: 'var(--font-space-grotesk), sans-serif',
-            fontSize: 28,
-            fontWeight: 700
-          }}
-        >
-          M
-        </span>
-        <h1
-          style={{
-            fontFamily: 'var(--font-space-grotesk), sans-serif',
-            fontSize: '1.5rem',
-            fontWeight: 700,
-            margin: 0
-          }}
-        >
-          MoraSpirit Docs
-        </h1>
-        <p style={{ margin: 0, opacity: 0.7, fontSize: '0.95rem' }}>
-          Only members of the <strong>moraspirit</strong> GitHub organization
-          can read these docs.
-        </p>
+    <AuthSplitLayout
+      pill={{ dot: 'mint', text: 'docs.moraspirit.com · private' }}
+      bottomLeft={
+        <AuthBottomLeft
+          headline="Everything MoraSpirit builds, written down."
+          line="Setup, deploy and API docs for every MoraSpirit app, from the Web & Tech pillar."
+        />
+      }
+      card={
+        <div className="flex flex-col gap-5">
+          <div>
+            <h1 className="text-center text-[28px] font-semibold text-ink">
+              Hi there, welcome back
+            </h1>
+            <p className="mt-2 text-center text-sm text-muted">
+              Sign in with GitHub. Only members of the {ALLOWED_ORG} org can read
+              these docs.
+            </p>
+          </div>
 
-        {target !== '/' && (
-          <p style={{ margin: 0, fontSize: '0.8125rem', opacity: 0.6 }}>
-            You were trying to reach{' '}
-            <code
-              style={{
-                padding: '0.1rem 0.35rem',
-                borderRadius: 4,
-                background: 'rgba(47,91,234,0.1)',
-                color: '#2F5BEA'
-              }}
-            >
-              {target}
-            </code>
-          </p>
-        )}
-
-        <form
-          action={async () => {
-            'use server'
-            await signIn('github', { redirectTo: target })
-          }}
-          style={{ width: '100%' }}
-        >
-          <button
-            type="submit"
-            style={{
-              width: '100%',
-              marginTop: '0.5rem',
-              padding: '0.7rem 1rem',
-              fontSize: '0.95rem',
-              fontWeight: 600,
-              color: '#fff',
-              background: '#2F5BEA',
-              border: 'none',
-              borderRadius: 8,
-              cursor: 'pointer'
-            }}
+          <ReadOnlyField
+            label="Organisation"
+            icon={<LockIcon />}
+            right={<span className="text-[13px] text-[#8A90A6]">GitHub org</span>}
           >
-            Continue with GitHub
-          </button>
-        </form>
-      </div>
-    </main>
+            {ALLOWED_ORG}
+          </ReadOnlyField>
+
+          <ReadOnlyField label="Taking you to" icon={<ArrowRightIcon />}>
+            <span className="font-mono text-[13px]">{target}</span>
+          </ReadOnlyField>
+
+          <div className="flex items-center justify-between gap-3">
+            <span className="inline-flex items-center gap-2 text-[13px] text-muted">
+              <span className="inline-flex size-5 items-center justify-center rounded-md bg-accent text-white">
+                <CheckIcon width={12} height={12} />
+              </span>
+              Stay signed in for 7 days
+            </span>
+            <ScopesDialog />
+          </div>
+
+          <ContinueWithGithubButton callbackUrl={target} />
+
+          <p className="text-center text-[13px] text-muted">
+            Not in the org yet?{' '}
+            <Link
+              href="/docs/docs-portal/maintenance"
+              className="font-semibold text-accent"
+            >
+              Ask a maintainer
+            </Link>
+          </p>
+        </div>
+      }
+    />
   )
 }

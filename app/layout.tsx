@@ -1,13 +1,7 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
-import { Inter, Space_Grotesk } from 'next/font/google'
+import { fontVariables } from '@/lib/fonts'
 import './globals.css'
-
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
-const spaceGrotesk = Space_Grotesk({
-  subsets: ['latin'],
-  variable: '--font-space-grotesk'
-})
 
 export const metadata: Metadata = {
   title: {
@@ -25,7 +19,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       lang="en"
       dir="ltr"
       suppressHydrationWarning
-      className={`${inter.variable} ${spaceGrotesk.variable}`}
+      className={fontVariables}
     >
       <body>{children}</body>
     </html>

@@ -19,5 +19,9 @@ test('TC-08 a broken link shows the 404 page', async ({ page, request }) => {
 
   const resp = await page.goto('/docs/this-page-does-not-exist')
   expect(resp?.status()).toBe(404)
-  await expect(page.getByText(/page not found/i)).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: /page not found/i })
+  ).toBeVisible()
+  // The redesigned 404 suggests the closest real pages.
+  await expect(page.getByText(/maybe you meant/i)).toBeVisible()
 })

@@ -8,6 +8,7 @@ Internal documentation portal for MoraSpirit. Private repo: `moraspirit/MSP-docs
 - **Nextra 4** with `nextra-theme-docs`.
 - **Auth.js v5** (`next-auth@5`) — GitHub provider.
 - **Pagefind** — static search index.
+- **Styling**: Tailwind CSS v4 only, tokens in `app/globals.css` (`@theme`). No inline styles or CSS modules.
 - **npm** — package manager.
 - No database, no admin dashboard, no CMS.
 

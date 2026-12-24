@@ -1,22 +1,42 @@
-/*
- * Accent color: #2F5BEA. Nextra derives its primary color from these HSL parts.
- * #2F5BEA ≈ hsl(226, 82%, 55%).
- */
+@import 'tailwindcss';
+
+/* Design tokens — the single source of truth for colours, fonts and radii.
+ * Tailwind v4 turns these into utilities (bg-accent, text-ink, rounded-card,
+ * font-display, …). */
+@theme {
+  --color-accent: #2b47e8;
+  --color-accent-dark: #1a2fb0;
+  --color-ink: #0b1020;
+  --color-navy: #050b22;
+  --color-muted: #3f4660;
+  --color-line: #dce3ff;
+  --color-card-line: #e3e8f7;
+  --color-field: #f7f8ff;
+  --color-page: #f5f7ff;
+  --color-coral: #ff6b4a;
+  --color-coral-dark: #a83218;
+  --color-coral-tint: #ffe8e2;
+  --color-mint: #12b886;
+  --color-mint-dark: #0b6e4f;
+  --color-mint-tint: #d6f5ea;
+  --color-blue-tint: #dce3ff;
+  --font-display: var(--font-poppins), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --radius-card: 20px;
+  --radius-banner: 24px;
+  --radius-field: 10px;
+}
+
+/* ── Global rules Nextra needs ─────────────────────────────────────────────
+ * Nextra derives its primary colour from these HSL parts (#2B47E8). */
 :root {
   --nextra-primary-hue: 226deg;
   --nextra-primary-saturation: 82%;
   --nextra-primary-lightness: 55%;
 }
 
-html {
-  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
-}
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: var(--font-space-grotesk), var(--font-inter), sans-serif;
+@layer base {
+  body {
+    font-family: var(--font-display);
+  }
 }
